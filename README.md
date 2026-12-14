@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.tigerduck-app:live-updates-compat:0.2.0")
+    implementation("com.github.tigerduck-app:live-updates-compat:v0.2.0")
 }
 ```
 
@@ -129,7 +129,7 @@ if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITC
 
 Versions follow [Semantic Versioning](https://semver.org); before 1.0, a minor version may change the API. [CHANGELOG.md](CHANGELOG.md) says what each one changed, and `LiveUpdates.VERSION` gives the version at run time, for a bug report.
 
-Changes land on `dev`. Merging `dev` into `main` releases the version set in `gradle.properties`: CI tags it, publishes the GitHub Release and builds it on JitPack. To try what is on `dev` before then, depend on `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`.
+Changes land on `dev`. Merging `dev` into `main` releases the version set in `gradle.properties`: CI tags it `v` and the version (`v0.2.0`), publishes the GitHub Release and builds it on JitPack, where the tag is the version to depend on. To try what is on `dev` before then, depend on `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`.
 
 ## Contributing
 

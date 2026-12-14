@@ -72,7 +72,8 @@ dependencies {
 
 // JitPack builds a tag or a branch with -Pgroup and -Pversion, giving
 // com.github.tigerduck-app:live-updates-compat:<tag>, or dev-SNAPSHOT for the dev branch. The
-// release workflow tags main with VERSION_NAME, so a release's tag and version are the same.
+// release workflow tags main v<VERSION_NAME>, so a release is v0.2.0 on JitPack and 0.2.0 in
+// LiveUpdates.VERSION.
 afterEvaluate {
     publishing {
         publications {

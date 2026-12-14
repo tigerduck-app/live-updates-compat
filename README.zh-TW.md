@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.tigerduck-app:live-updates-compat:0.2.0")
+    implementation("com.github.tigerduck-app:live-updates-compat:v0.2.0")
 }
 ```
 
@@ -129,7 +129,7 @@ if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITC
 
 版本號遵循 [Semantic Versioning](https://semver.org)；1.0 之前，次版本號更新時 API 可能會改。每個版本改了什麼寫在 [CHANGELOG.md](CHANGELOG.md)，執行時可以用 `LiveUpdates.VERSION` 取得版本號，方便回報問題。
 
-修改都先進 `dev`。`dev` merge 進 `main` 時，就會釋出 `gradle.properties` 裡設定的版本：CI 會打 tag、發布 GitHub Release，並在 JitPack 上建置。想先試 `dev` 上的版本，可以依賴 `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`。
+修改都先進 `dev`。`dev` merge 進 `main` 時，就會釋出 `gradle.properties` 裡設定的版本：CI 會打上 `v` 加版本號的 tag（`v0.2.0`）、發布 GitHub Release，並在 JitPack 上建置；在 JitPack 上，依賴時寫的版本就是這個 tag。想先試 `dev` 上的版本，可以依賴 `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`。
 
 ## 參與貢獻
 

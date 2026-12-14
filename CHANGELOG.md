@@ -6,7 +6,8 @@ The release workflow publishes the section whose heading matches `VERSION_NAME` 
 
 ## [0.2.0]
 
-- The build no longer uses the Gradle and Robolectric APIs that are deprecated or set to go in Gradle 10, and the library compiles with no warnings. Nothing changes in the library's behavior.
+- Releases are tagged `v` and the version, so on JitPack this one is `com.github.tigerduck-app:live-updates-compat:v0.2.0`. 0.1.0 is renamed `v0.1.0` to match. `LiveUpdates.VERSION` stays `0.2.0`.
+- The build has no warnings, and uses no Gradle API set to go in Gradle 10. Nothing changes in the library's behavior.
 
 ## [0.1.0]
 
