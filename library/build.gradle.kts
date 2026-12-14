@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.library)
+    `maven-publish`
 }
 
 android {
@@ -20,6 +21,12 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
 }
 
 kotlin {
@@ -32,4 +39,19 @@ dependencies {
     testImplementation(libs.junit)
     // The notification as posted, and NotificationManager, on the JVM.
     testImplementation(libs.robolectric)
+}
+
+// JitPack builds a tag with -Pgroup and -Pversion, giving com.github.tigerduck-app:live-updates-compat:<tag>.
+afterEvaluate {
+    publishing {
+        publications {
+            register<MavenPublication>("release") {
+                from(components["release"])
+                val passed = gradle.startParameter.projectProperties
+                groupId = passed["group"] ?: "com.github.tigerduck-app"
+                artifactId = "live-updates-compat"
+                version = passed["version"] ?: "0.0.0-SNAPSHOT"
+            }
+        }
+    }
 }
