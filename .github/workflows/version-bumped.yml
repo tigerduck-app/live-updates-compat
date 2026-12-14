@@ -1,0 +1,61 @@
+name: Version bumped
+
+# A PR into main is a release: merging it tags VERSION_NAME and publishes it (release.yml). So
+# the version must be higher than main's, valid semver, not tagged already, and described in
+# CHANGELOG.md.
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check VERSION_NAME and the changelog
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          set -e
+          git fetch origin "$BASE" --quiet --depth=1
+          read_version() { grep -E '^VERSION_NAME=' | head -n1 | cut -d= -f2 | tr -d '[:space:]'; }
+
+          new=$(read_version < gradle.properties)
+          # Main before the first release has no VERSION_NAME.
+          old=$(git show "origin/$BASE:gradle.properties" 2>/dev/null | read_version || true)
+          old=${old:-0.0.0}
+          echo "VERSION_NAME: $old -> $new"
+
+          # True when $1 is a higher version than $2 (numeric per dot-segment, -suffix ignored).
+          version_gt() {
+            local a="${1%%-*}" b="${2%%-*}"
+            [ "$a" = "$b" ] && return 1
+            [ "$(printf '%s\n%s\n' "$a" "$b" | sort -V | tail -n1)" = "$a" ]
+          }
+
+          fail=0
+          if ! printf '%s' "$new" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error file=gradle.properties::VERSION_NAME '$new' is not semver"
+            fail=1
+          fi
+          if ! version_gt "$new" "$old"; then
+            echo "::error file=gradle.properties::VERSION_NAME must be bumped (now $new, main has $old)"
+            fail=1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$new" >/dev/null 2>&1; then
+            echo "::error file=gradle.properties::$new is tagged already"
+            fail=1
+          fi
+          if ! grep -Fq "## [$new]" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no '## [$new]' section"
+            fail=1
+          fi
+          exit $fail

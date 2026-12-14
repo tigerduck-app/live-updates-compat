@@ -5,6 +5,14 @@
          still turn it off per app. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
+    <!-- backgroundSettingsSteps reads where to tap from these settings apps' own strings, which
+         Android 11 and later hide from other apps unless they are named here. -->
+    <queries>
+        <package android:name="com.android.settings" />
+        <package android:name="com.iqoo.powersaving" />
+        <package android:name="com.oplus.battery" />
+    </queries>
+
     <application>
         <!-- Posts a static countdown again as its minute changes; only the library's own alarm sends to it. -->
         <receiver

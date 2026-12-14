@@ -43,6 +43,7 @@ class MainActivity : Activity() {
             addView(button("Update quietly (progress +10%)") { post(minutes = null, alert = false) })
             addView(button("Cancel") { LiveUpdates.cancel(this@MainActivity, ID) })
             addView(button("Promotion settings") { openPromotionSettings() })
+            addView(button("Background settings") { startActivity(LiveUpdates.backgroundSettingsIntent(this@MainActivity)) })
         }
         setContentView(column)
     }
@@ -50,7 +51,14 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         val skin = DeviceSkin.current()
-        status.text = "Support: ${LiveUpdates.support(this)}\n$skin"
+        // The steps load the settings apps' resources: off the main thread, as the README says.
+        Thread {
+            val steps = LiveUpdates.backgroundSettingsSteps(this)?.joinToString(" → ")
+            runOnUiThread {
+                status.text = "Support: ${LiveUpdates.support(this)}\nBackground: ${LiveUpdates.backgroundSupport(this)}" +
+                    "\nSteps: $steps\n$skin"
+            }
+        }.start()
     }
 
     private var endsAt = 0L

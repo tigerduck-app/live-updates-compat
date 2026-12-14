@@ -318,4 +318,15 @@ class DeviceSkinTest {
             DeviceSkin(36, "OPPO", "OPPO", null, null, vivoOverseas = false, vivoOsVersion = 16.0f).islandRunsSuperXCountdown,
         )
     }
+
+    @Test
+    fun `vivo and the Oplus ROM hold the app back in the background`() {
+        for (vendor in listOf("vivo", "OPPO", "OnePlus", "realme")) {
+            assertTrue(vendor, skin(manufacturer = vendor).batteryManagerHoldsBackground)
+            assertTrue("$vendor below Android 16, unmeasured", skin(sdkInt = 33, manufacturer = vendor).batteryManagerHoldsBackground)
+        }
+        for (vendor in listOf("Google", "samsung", "Xiaomi", "HONOR")) {
+            assertFalse(vendor, skin(manufacturer = vendor).batteryManagerHoldsBackground)
+        }
+    }
 }

@@ -285,6 +285,26 @@ public data class DeviceSkin(
     public val promotionSettingsHighlightKey: String?
         get() = if (isOplus) COLOR_OS_LIVE_ALERT_SWITCH else null
 
+    /**
+     * Whether the skin's own battery manager holds the app back in the background until the
+     * user allows it, and shows that choice only through the battery-optimization whitelist.
+     *
+     * Android's `isBackgroundRestricted()` answered false on a vivo V60 Lite (OriginOS 6) and
+     * an OPPO Reno 11 (ColorOS 16.0.5) in every mode, while in the default mode OriginOS deleted
+     * the app's alarms about ten seconds after it left the foreground and ColorOS delivered them
+     * late. Choosing vivo's "Allow background power usage" or ColorOS's "Allow background
+     * activity" puts the app on the whitelist, and the default and restricted modes take it
+     * off, so `isIgnoringBatteryOptimizations()` reads that choice. It reads it one way only:
+     * putting the app on the whitelist by other means leaves the vendor choice as it was.
+     *
+     * OnePlus and realme run the same battery manager. They are included unmeasured, as are
+     * older ROMs and mainland China vivo, because a wrong guess costs far less this way: a
+     * phone whose switch does not reach the whitelist keeps asking for a switch already on,
+     * where the platform's answer would hide one that is off and let the alarms die.
+     */
+    public val batteryManagerHoldsBackground: Boolean
+        get() = isVivo || isOplus
+
     public companion object {
         /** `PreferenceKey.SHOWN_AS_LIVE_ALERT` in ColorOS's notification manager. */
         private const val COLOR_OS_LIVE_ALERT_SWITCH = "shown_as_live_alert_enable_key"

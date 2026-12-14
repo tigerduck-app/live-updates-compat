@@ -1,0 +1,141 @@
+public final class app.tigerduck.liveupdates.BackgroundSupport extends java.lang.Enum<app.tigerduck.liveupdates.BackgroundSupport> {
+  public static final app.tigerduck.liveupdates.BackgroundSupport ALLOWED;
+  public static final app.tigerduck.liveupdates.BackgroundSupport NEEDS_USER_SWITCH;
+  public static app.tigerduck.liveupdates.BackgroundSupport[] values();
+  public static app.tigerduck.liveupdates.BackgroundSupport valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<app.tigerduck.liveupdates.BackgroundSupport> getEntries();
+}
+public final class app.tigerduck.liveupdates.BackgroundSupportKt {
+  public static final app.tigerduck.liveupdates.BackgroundSupport backgroundSupport(app.tigerduck.liveupdates.DeviceSkin, boolean, boolean);
+}
+public final class app.tigerduck.liveupdates.BuildConfig {
+  public static final boolean DEBUG;
+  public static final java.lang.String LIBRARY_PACKAGE_NAME;
+  public static final java.lang.String BUILD_TYPE;
+  public static final java.lang.String VERSION;
+  public app.tigerduck.liveupdates.BuildConfig();
+}
+public final class app.tigerduck.liveupdates.DeviceSkin {
+  public static final app.tigerduck.liveupdates.DeviceSkin$Companion Companion;
+  public static final int ONE_UI_8_5;
+  public static final int HYPER_OS_3;
+  public static final float SUPERX_ROM_OVERSEAS;
+  public app.tigerduck.liveupdates.DeviceSkin(int, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, boolean, java.lang.Float);
+  public app.tigerduck.liveupdates.DeviceSkin(int, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, boolean, java.lang.Float, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final int getSdkInt();
+  public final java.lang.String getManufacturer();
+  public final java.lang.String getBrand();
+  public final java.lang.Integer getOneUiVersion();
+  public final java.lang.Integer getHyperOsVersion();
+  public final boolean getVivoOverseas();
+  public final java.lang.Float getVivoOsVersion();
+  public final boolean isSamsung();
+  public final boolean isXiaomi();
+  public final boolean isOplus();
+  public final boolean isVivo();
+  public final boolean isHonor();
+  public final boolean getHasChip();
+  public final boolean getChipShowsStaticText();
+  public final boolean getIslandRunsSuperXCountdown();
+  public final boolean getCardHidesTextBehindClock();
+  public final boolean getStatusBarKeepsColoredSmallIcon();
+  public final boolean getIslandWhitensVectorSmallIcon();
+  public final boolean getIslandGraysNonBitmapSmallIcon();
+  public final boolean getShadeShowsAppIcon();
+  public final java.lang.String getPromotionSettingsHighlightKey();
+  public final boolean getBatteryManagerHoldsBackground();
+  public final int component1();
+  public final java.lang.String component2();
+  public final java.lang.String component3();
+  public final java.lang.Integer component4();
+  public final java.lang.Integer component5();
+  public final boolean component6();
+  public final java.lang.Float component7();
+  public final app.tigerduck.liveupdates.DeviceSkin copy(int, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, boolean, java.lang.Float);
+  public static app.tigerduck.liveupdates.DeviceSkin copy$default(app.tigerduck.liveupdates.DeviceSkin, int, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, boolean, java.lang.Float, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class app.tigerduck.liveupdates.DeviceSkin$Companion {
+  public final app.tigerduck.liveupdates.DeviceSkin current();
+  public app.tigerduck.liveupdates.DeviceSkin$Companion(kotlin.jvm.internal.DefaultConstructorMarker);
+}
+public final class app.tigerduck.liveupdates.LiveUpdate {
+  public app.tigerduck.liveupdates.LiveUpdate(int, java.lang.String, java.lang.CharSequence, java.lang.CharSequence, java.util.List<? extends java.lang.CharSequence>, java.lang.Long, java.lang.Float, java.util.List<java.lang.Integer>, java.lang.CharSequence, android.app.PendingIntent, app.tigerduck.liveupdates.LiveUpdateIcon, java.lang.Integer, boolean, boolean, java.util.Locale, kotlin.jvm.functions.Function1<? super androidx.core.app.NotificationCompat$Builder, kotlin.Unit>);
+  public app.tigerduck.liveupdates.LiveUpdate(int, java.lang.String, java.lang.CharSequence, java.lang.CharSequence, java.util.List, java.lang.Long, java.lang.Float, java.util.List, java.lang.CharSequence, android.app.PendingIntent, app.tigerduck.liveupdates.LiveUpdateIcon, java.lang.Integer, boolean, boolean, java.util.Locale, kotlin.jvm.functions.Function1, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final int getId();
+  public final java.lang.String getChannelId();
+  public final java.lang.CharSequence getTitle();
+  public final java.lang.CharSequence getText();
+  public final java.util.List<java.lang.CharSequence> getDetails();
+  public final java.lang.Long getCountdownTo();
+  public final java.lang.Float getProgress();
+  public final java.util.List<java.lang.Integer> getProgressColors();
+  public final java.lang.CharSequence getSummary();
+  public final android.app.PendingIntent getTapIntent();
+  public final app.tigerduck.liveupdates.LiveUpdateIcon getIcon();
+  public final java.lang.Integer getColor();
+  public final boolean getAlert();
+  public final boolean getRealTime();
+  public final java.util.Locale getLocale();
+  public final kotlin.jvm.functions.Function1<androidx.core.app.NotificationCompat$Builder, kotlin.Unit> getCustomize();
+  public final int component1();
+  public final java.lang.String component2();
+  public final java.lang.CharSequence component3();
+  public final java.lang.CharSequence component4();
+  public final java.util.List<java.lang.CharSequence> component5();
+  public final java.lang.Long component6();
+  public final java.lang.Float component7();
+  public final java.util.List<java.lang.Integer> component8();
+  public final java.lang.CharSequence component9();
+  public final android.app.PendingIntent component10();
+  public final app.tigerduck.liveupdates.LiveUpdateIcon component11();
+  public final java.lang.Integer component12();
+  public final boolean component13();
+  public final boolean component14();
+  public final java.util.Locale component15();
+  public final kotlin.jvm.functions.Function1<androidx.core.app.NotificationCompat$Builder, kotlin.Unit> component16();
+  public final app.tigerduck.liveupdates.LiveUpdate copy(int, java.lang.String, java.lang.CharSequence, java.lang.CharSequence, java.util.List<? extends java.lang.CharSequence>, java.lang.Long, java.lang.Float, java.util.List<java.lang.Integer>, java.lang.CharSequence, android.app.PendingIntent, app.tigerduck.liveupdates.LiveUpdateIcon, java.lang.Integer, boolean, boolean, java.util.Locale, kotlin.jvm.functions.Function1<? super androidx.core.app.NotificationCompat$Builder, kotlin.Unit>);
+  public static app.tigerduck.liveupdates.LiveUpdate copy$default(app.tigerduck.liveupdates.LiveUpdate, int, java.lang.String, java.lang.CharSequence, java.lang.CharSequence, java.util.List, java.lang.Long, java.lang.Float, java.util.List, java.lang.CharSequence, android.app.PendingIntent, app.tigerduck.liveupdates.LiveUpdateIcon, java.lang.Integer, boolean, boolean, java.util.Locale, kotlin.jvm.functions.Function1, int, java.lang.Object);
+  public java.lang.String toString();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+public final class app.tigerduck.liveupdates.LiveUpdateIcon {
+  public app.tigerduck.liveupdates.LiveUpdateIcon(int, java.lang.Integer, java.lang.Integer, java.lang.Integer);
+  public app.tigerduck.liveupdates.LiveUpdateIcon(int, java.lang.Integer, java.lang.Integer, java.lang.Integer, int, kotlin.jvm.internal.DefaultConstructorMarker);
+  public final int getVector();
+  public final java.lang.Integer getWhite();
+  public final java.lang.Integer getNonVector();
+  public final java.lang.Integer getBitmap();
+}
+public final class app.tigerduck.liveupdates.LiveUpdateSupport extends java.lang.Enum<app.tigerduck.liveupdates.LiveUpdateSupport> {
+  public static final app.tigerduck.liveupdates.LiveUpdateSupport SUPPORTED;
+  public static final app.tigerduck.liveupdates.LiveUpdateSupport NEEDS_USER_SWITCH;
+  public static final app.tigerduck.liveupdates.LiveUpdateSupport UNSUPPORTED;
+  public static app.tigerduck.liveupdates.LiveUpdateSupport[] values();
+  public static app.tigerduck.liveupdates.LiveUpdateSupport valueOf(java.lang.String);
+  public static kotlin.enums.EnumEntries<app.tigerduck.liveupdates.LiveUpdateSupport> getEntries();
+}
+public final class app.tigerduck.liveupdates.LiveUpdateSupportKt {
+  public static final app.tigerduck.liveupdates.LiveUpdateSupport liveUpdateSupport(app.tigerduck.liveupdates.DeviceSkin, boolean);
+}
+public final class app.tigerduck.liveupdates.LiveUpdates {
+  public static final app.tigerduck.liveupdates.LiveUpdates INSTANCE;
+  public static final java.lang.String VERSION;
+  public final void post(android.content.Context, app.tigerduck.liveupdates.LiveUpdate, long, app.tigerduck.liveupdates.DeviceSkin);
+  public static void post$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.LiveUpdate, long, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
+  public final void cancel(android.content.Context, int);
+  public final app.tigerduck.liveupdates.LiveUpdateSupport support(android.content.Context, app.tigerduck.liveupdates.DeviceSkin);
+  public static app.tigerduck.liveupdates.LiveUpdateSupport support$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
+  public final android.content.Intent promotionSettingsIntent(android.content.Context, app.tigerduck.liveupdates.DeviceSkin);
+  public static android.content.Intent promotionSettingsIntent$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
+  public final android.content.Intent notificationSettingsIntent(android.content.Context, app.tigerduck.liveupdates.DeviceSkin);
+  public static android.content.Intent notificationSettingsIntent$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
+  public final app.tigerduck.liveupdates.BackgroundSupport backgroundSupport(android.content.Context, app.tigerduck.liveupdates.DeviceSkin);
+  public static app.tigerduck.liveupdates.BackgroundSupport backgroundSupport$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
+  public final android.content.Intent backgroundSettingsIntent(android.content.Context);
+  public final java.util.List<java.lang.String> backgroundSettingsSteps(android.content.Context, app.tigerduck.liveupdates.DeviceSkin);
+  public static java.util.List backgroundSettingsSteps$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
+}

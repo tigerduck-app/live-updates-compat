@@ -107,7 +107,29 @@ when (LiveUpdates.support(context)) {
 }
 ```
 
+App 能不能在背景執行，以及通往修正開關的路：
+
+```kotlin
+if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITCH) {
+    // 接下來要點哪裡，用手機自己的字，例如 [耗電管理, 完全允許背景行為]
+    val steps = LiveUpdates.backgroundSettingsSteps(context)
+    context.startActivity(LiveUpdates.backgroundSettingsIntent(context)) // 應用程式資訊，電池那一列會閃一下
+}
+```
+
+- vivo 和 ColorOS（OPPO、OnePlus、realme）的預設電池模式會壓住 App，Android 卻回報一切正常：vivo 在 App 離開前景約十秒後就刪掉它的鬧鐘，ColorOS 則延遲送達。函式庫從電池最佳化白名單讀出使用者的選擇：vivo 的「Allow background power usage」和 ColorOS 的「Allow background activity」都會把 App 加進白名單。只在 Android 16 上實測過；OnePlus、realme 與更舊的 ROM 也當作一樣處理，因為猜錯的代價是要求一個早已打開的開關，而不是藏起一個還關著的開關。
+- 白名單只能單向反映那個選擇。App 自己加入白名單（`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`），或使用者從 Android 的電池最佳化清單加入，都會讀成 `ALLOWED`，但廠商的設定仍停在預設。
+- 這兩家都不讓其他 App 直接開那個開關，所以這個 intent 開的是應用程式資訊頁，並讓電池那一列閃一下。ColorOS 的開關就在下一頁；vivo 則在下一頁的「Background power control」裡。
+- `backgroundSettingsSteps` 回傳從應用程式資訊頁開始要點的項目名稱，直接從手機自己的設定 App 讀出，用的是手機的**系統語言**，因為那些頁面就是用系統語言顯示，不管 App 本身設成什麼語言。只要有一個讀不到就回傳 null。它會載入那些 App 的資源，所以請在主執行緒以外呼叫。函式庫為了讀這些字，宣告了對這些設定 App 的 `<queries>`（`com.android.settings`、`com.iqoo.powersaving`、`com.oplus.battery`）。
+- 其他手機用的是 Android 自己的背景限制。
+
 這一切背後的對照表是 `DeviceSkin.current()`，想自己做判斷的 App 可以直接用。
+
+## 版本
+
+版本號遵循 [Semantic Versioning](https://semver.org)；1.0 之前，次版本號更新時 API 可能會改。每個版本改了什麼寫在 [CHANGELOG.md](CHANGELOG.md)，執行時可以用 `LiveUpdates.VERSION` 取得版本號，方便回報問題。
+
+修改都先進 `dev`。`dev` merge 進 `main` 時，就會釋出 `gradle.properties` 裡設定的版本：CI 會打 tag、發布 GitHub Release，並在 JitPack 上建置。想先試 `dev` 上的版本，可以依賴 `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`。
 
 ## 參與貢獻
 

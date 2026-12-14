@@ -1,10 +1,15 @@
 package app.tigerduck.liveupdates
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -70,6 +75,27 @@ class LiveUpdatesTest {
         LiveUpdates.post(context, update(endsInMs = null), now, vivo)
         LiveUpdates.cancel(context, 7)
         assertNull(untagged())
+    }
+
+    @Test
+    fun `background support reads Android's restriction and the battery whitelist`() {
+        val activities = shadowOf(context.getSystemService(ActivityManager::class.java))
+        val power = shadowOf(context.getSystemService(PowerManager::class.java))
+
+        assertEquals(BackgroundSupport.NEEDS_USER_SWITCH, LiveUpdates.backgroundSupport(context, vivo))
+        power.setIgnoringBatteryOptimizations(context.packageName, true)
+        assertEquals(BackgroundSupport.ALLOWED, LiveUpdates.backgroundSupport(context, vivo))
+        activities.setBackgroundRestricted(true)
+        assertEquals(BackgroundSupport.NEEDS_USER_SWITCH, LiveUpdates.backgroundSupport(context, vivo))
+    }
+
+    @Test
+    fun `the background settings open App info with its battery row highlighted`() {
+        val intent = LiveUpdates.backgroundSettingsIntent(context)
+
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
+        assertEquals(Uri.parse("package:${context.packageName}"), intent.data)
+        assertEquals("battery", intent.getStringExtra(":settings:fragment_args_key"))
     }
 
     private fun superX(): Notification? = shadowOf(manager).getNotification(VivoSuperX.TAG, 7)
