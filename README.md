@@ -109,6 +109,12 @@ when (LiveUpdates.support(context)) {
 
 `DeviceSkin.current()` is the table behind all of this, for an app that wants to make its own decisions.
 
+## Versions
+
+Versions follow [Semantic Versioning](https://semver.org); before 1.0, a minor version may change the API. [CHANGELOG.md](CHANGELOG.md) says what each one changed, and `LiveUpdates.VERSION` gives the version at run time, for a bug report.
+
+Changes land on `dev`. Merging `dev` into `main` releases the version set in `gradle.properties`: CI tags it, publishes the GitHub Release and builds it on JitPack. To try what is on `dev` before then, depend on `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`.
+
 ## Contributing
 
 Measurements from more phones are welcome, especially skins and versions not in the table. Run IslandCheck on the phone, and open an issue with the model, the skin version and what the island or chip drew.

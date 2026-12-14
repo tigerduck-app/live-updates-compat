@@ -109,6 +109,12 @@ when (LiveUpdates.support(context)) {
 
 這一切背後的對照表是 `DeviceSkin.current()`，想自己做判斷的 App 可以直接用。
 
+## 版本
+
+版本號遵循 [Semantic Versioning](https://semver.org)；1.0 之前，次版本號更新時 API 可能會改。每個版本改了什麼寫在 [CHANGELOG.md](CHANGELOG.md)，執行時可以用 `LiveUpdates.VERSION` 取得版本號，方便回報問題。
+
+修改都先進 `dev`。`dev` merge 進 `main` 時，就會釋出 `gradle.properties` 裡設定的版本：CI 會打 tag、發布 GitHub Release，並在 JitPack 上建置。想先試 `dev` 上的版本，可以依賴 `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`。
+
 ## 參與貢獻
 
 歡迎提供更多手機的測量結果，尤其是表格裡還沒有的系統和版本。在手機上跑 IslandCheck，然後開一個 issue，附上型號、系統版本，以及島或膠囊畫出了什麼。
