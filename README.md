@@ -21,6 +21,9 @@ An app that posts a plain AOSP Live Update gets a different result on each phone
 
 Measured on real devices with [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test) and in TigerDuck. Details and evidence are in IslandCheck's README.
 
+> [!IMPORTANT]
+> **Phones from Chinese brands: overseas ROMs only.** For Xiaomi, OPPO, OnePlus, realme, vivo and Honor, this library covers the overseas ROMs, such as those sold in Taiwan, Hong Kong and Macau. Mainland China ROMs go through a separate approval channel for these surfaces. The library very likely does not work on them, and they are outside its testing.
+
 | Skin | What it draws | What the library does |
 | --- | --- | --- |
 | AOSP / Pixel | Status-bar chip; the countdown ticks by itself | Posts a standard promoted notification |

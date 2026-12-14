@@ -21,6 +21,9 @@
 
 以下是用 [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test) 和 TigerDuck 在實機上量到的結果。細節和證據在 IslandCheck 的 README。
 
+> [!IMPORTANT]
+> **大陸廠牌的手機僅適用於海外版本。** 小米、OPPO、OnePlus、realme、vivo、Honor 的手機，本模組只適用於海外版本（例如台港澳販售的機型）。中國大陸內地版本的這些功能會走另一條審批通道，本模組非常可能不適用，也不在本模組的測試範圍內。
+
 | 系統 | 畫出來的樣子 | 函式庫的做法 |
 | --- | --- | --- |
 | AOSP／Pixel | 狀態列膠囊，倒數自己會跑 | 發標準的 promoted 通知 |
