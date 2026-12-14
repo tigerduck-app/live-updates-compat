@@ -4,6 +4,11 @@ Every version of live-updates-compat, newest first. Versions follow [Semantic Ve
 
 The release workflow publishes the section whose heading matches `VERSION_NAME` in `gradle.properties` as the GitHub Release notes.
 
+## [0.3.0]
+
+- Published to Maven Central as `app.tigerduck:live-updates-compat`, signed. The `app.tigerduck` namespace is verified there, so no one else can publish under it. JitPack's `com.github.tigerduck-app:live-updates-compat` stops at `v0.2.0`, and builds only `dev-SNAPSHOT` from here.
+- Nothing changes in the library's code or behavior.
+
 ## [0.2.0]
 
 - Releases are tagged `v` and the version, so on JitPack this one is `com.github.tigerduck-app:live-updates-compat:v0.2.0`. 0.1.0 is renamed `v0.1.0` to match. `LiveUpdates.VERSION` stays `0.2.0`.

@@ -50,21 +50,16 @@ On those two skins the minutes-left text, re-posted each minute, is the best ava
 
 ## Install
 
-Through [JitPack](https://jitpack.io):
+From Maven Central, which most Android projects already have:
 
 ```kotlin
-// settings.gradle.kts
-dependencyResolutionManagement {
-    repositories {
-        maven("https://jitpack.io")
-    }
-}
-
 // build.gradle.kts
 dependencies {
-    implementation("com.github.tigerduck-app:live-updates-compat:v0.2.0")
+    implementation("app.tigerduck:live-updates-compat:0.3.0")
 }
 ```
+
+Releases are signed. Up to 0.2.0 they came through JitPack as `com.github.tigerduck-app:live-updates-compat:v0.2.0`.
 
 minSdk 23. Its only dependency is `androidx.core`.
 
@@ -129,7 +124,7 @@ if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITC
 
 Versions follow [Semantic Versioning](https://semver.org); before 1.0, a minor version may change the API. [CHANGELOG.md](CHANGELOG.md) says what each one changed, and `LiveUpdates.VERSION` gives the version at run time, for a bug report.
 
-Changes land on `dev`. Merging `dev` into `main` releases the version set in `gradle.properties`: CI tags it `v` and the version (`v0.2.0`), publishes the GitHub Release and builds it on JitPack, where the tag is the version to depend on. To try what is on `dev` before then, depend on `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`.
+Changes land on `dev`. Merging `dev` into `main` releases the version set in `gradle.properties`: CI signs it and publishes it to Maven Central, then tags it `v` and the version (`v0.3.0`) and publishes the GitHub Release. To try what is on `dev` before then, add `maven("https://jitpack.io")` to your repositories and depend on `com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT`, which JitPack builds from the branch.
 
 ## Contributing
 

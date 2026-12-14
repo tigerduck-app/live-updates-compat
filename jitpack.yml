@@ -1,5 +1,6 @@
 jdk:
   - openjdk21
 install:
-  # JitPack names the build in $GROUP and $VERSION: a tag, or dev-SNAPSHOT for the dev branch.
-  - ./gradlew :library:publishReleasePublicationToMavenLocal -Pgroup="$GROUP" -Pversion="$VERSION"
+  # Only for trying a branch: releases are on Maven Central. JitPack names the build in $GROUP
+  # and $VERSION, dev-SNAPSHOT for the dev branch.
+  - ./gradlew :library:publishToMavenLocal -Pgroup="$GROUP" -Pversion="$VERSION"

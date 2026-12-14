@@ -1,10 +1,15 @@
 name: Release
 
 # Every commit to main, or a click in the Actions tab. A VERSION_NAME with no tag yet is
-# released: checked, tagged v<VERSION_NAME>, published as a GitHub Release with its
-# CHANGELOG.md section, and built on JitPack, so the first app to ask for it does not wait.
-# JitPack's version is the tag, v0.2.0. One already tagged stops after reading the version, so
-# a second run releases nothing twice.
+# released: checked, signed and published to Maven Central as
+# app.tigerduck:live-updates-compat:<VERSION_NAME>, then tagged v<VERSION_NAME> and published as
+# a GitHub Release with its CHANGELOG.md section. The tag comes last, so a failed upload leaves
+# nothing tagged and the next run tries again. One already tagged stops after reading the
+# version, so a second run releases nothing twice.
+#
+# Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD, a Central Portal user token for the
+# app.tigerduck namespace; SIGNING_KEY, an ASCII-armored private key whose public half is on a
+# keyserver Central reads; SIGNING_KEY_PASSWORD, its passphrase.
 
 on:
   push:
@@ -52,7 +57,7 @@ jobs:
 
       - name: Check
         if: steps.version.outputs.new == 'true'
-        run: ./gradlew :library:check :library:publishReleasePublicationToMavenLocal
+        run: ./gradlew :library:check :library:publishToMavenLocal
 
       - name: Release notes
         if: steps.version.outputs.new == 'true'
@@ -71,6 +76,31 @@ jobs:
             exit 1
           fi
 
+      - name: Publish to Maven Central
+        if: steps.version.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -e
+          # Published by a run that then failed to tag: Central keeps a version for good and takes
+          # it once, so this one goes on to the tag.
+          pom="https://repo1.maven.org/maven2/app/tigerduck/live-updates-compat/$VERSION/live-updates-compat-$VERSION.pom"
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$pom" || true)" = 200 ]; then
+            echo "::notice::$VERSION is on Maven Central already."
+            exit 0
+          fi
+          # The build signs only where a key is given; Central takes nothing unsigned.
+          if [ -z "$ORG_GRADLE_PROJECT_signingInMemoryKey" ] || [ -z "$ORG_GRADLE_PROJECT_mavenCentralUsername" ]; then
+            echo "::error::MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD and SIGNING_KEY are needed to release"
+            exit 1
+          fi
+          # Uploads, releases once Central has validated it, and waits until it is published.
+          ./gradlew :library:publishToMavenCentral
+
       - name: Tag and publish the GitHub Release
         if: steps.version.outputs.new == 'true'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
@@ -79,22 +109,3 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ steps.version.outputs.tag }}
           body_path: notes.md
-
-      - name: Build it on JitPack
-        if: steps.version.outputs.new == 'true'
-        env:
-          VERSION: ${{ steps.version.outputs.tag }}
-        run: |
-          # Asking for the POM starts JitPack's build of the tag; ask until it is there.
-          base="https://jitpack.io/com/github/tigerduck-app/live-updates-compat/$VERSION"
-          for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "$base/live-updates-compat-$VERSION.pom" || true)
-            if [ "$code" = 200 ]; then
-              echo "JitPack has $VERSION."
-              exit 0
-            fi
-            echo "Try $i: HTTP $code"
-            sleep 30
-          done
-          echo "::error::JitPack did not build $VERSION: $base/build.log"
-          exit 1
