@@ -8,6 +8,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.Looper
+import android.os.Parcel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -44,14 +45,14 @@ class RedrawTest {
         manager.createNotificationChannel(NotificationChannel("live", "Live", NotificationManager.IMPORTANCE_DEFAULT))
     }
 
-    private fun update(countdownTo: Long? = target, expires: Boolean = true) = LiveUpdate(
+    private fun update(countdownTo: Long? = target, realTime: Boolean = true, title: String = "Operating Systems") = LiveUpdate(
         id = 7,
         channelId = "live",
-        title = "Operating Systems",
+        title = title,
         text = "In class",
         countdownTo = countdownTo,
         icon = LiveUpdateIcon(android.R.drawable.ic_dialog_info),
-        expiresAfterEnd = expires,
+        realTime = realTime,
         locale = Locale.ENGLISH,
     )
 
@@ -112,17 +113,51 @@ class RedrawTest {
     @Test
     fun `the redraw keeps the rest of the post`() {
         post()
-        val before = requireNotNull(posted())
+        // As the system hands it back: a copy, not the object the library posted.
+        val before = parceled(requireNotNull(posted()))
+        manager.notify(7, before)
+        val `when` = before.`when`
+        val groupAlertBehavior = before.groupAlertBehavior
 
         Redraw.run(context, 7, nowMs = start + MINUTE_MS, promoted = { true })
 
         val after = requireNotNull(posted())
+        assertEquals("19m", after.extras.getString("android.shortCriticalText"))
         assertEquals("Operating Systems", after.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
         assertEquals("In class", after.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
-        assertEquals(before.`when`, after.`when`)
+        assertEquals(`when`, after.`when`)
         assertTrue(after.extras.getBoolean("android.requestPromotedOngoing"))
+        assertTrue(after.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
         assertTrue(after.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
-        assertEquals(before.groupAlertBehavior, after.groupAlertBehavior)
+        assertTrue(after.flags and Notification.FLAG_ONGOING_EVENT != 0)
+        assertEquals(groupAlertBehavior, after.groupAlertBehavior)
+        assertEquals("live", after.channelId)
+    }
+
+    @Test
+    fun `a redraw that reads a post the app has since replaced leaves the new one alone`() {
+        post()
+        val old = parceled(requireNotNull(posted()))
+        post(update(title = "Computer Networks"))
+        // The system has not caught up with the app's post when the redraw reads it back.
+        manager.notify(7, old)
+
+        Redraw.run(context, 7, nowMs = start + MINUTE_MS, promoted = { true })
+
+        assertEquals("20m", shortText())
+    }
+
+    @Test
+    fun `a redraw that reads a post the app has since cancelled does not bring it back`() {
+        post()
+        val old = parceled(requireNotNull(posted()))
+        LiveUpdates.cancel(context, 7)
+        manager.notify(7, old)
+
+        Redraw.run(context, 7, nowMs = start + MINUTE_MS, promoted = { true })
+
+        assertEquals("20m", shortText())
+        assertNull(nextRedraw())
     }
 
     @Test
@@ -135,12 +170,11 @@ class RedrawTest {
     }
 
     @Test
-    fun `a post that must not expire gets no timeout from the redraw`() {
-        post(update(expires = false))
+    fun `a countdown on a held clock is not redrawn`() {
+        post(update(realTime = false))
 
-        Redraw.run(context, 7, nowMs = start + MINUTE_MS, promoted = { true })
-
-        assertEquals(0L, posted()?.timeoutAfter)
+        assertEquals("20m", shortText())
+        assertNull(nextRedraw())
     }
 
     @Test
@@ -204,6 +238,17 @@ class RedrawTest {
 
         assertNotNull(posted())
         assertEquals("18m", shortText())
+    }
+
+    private fun parceled(notification: Notification): Notification {
+        val parcel = Parcel.obtain()
+        try {
+            notification.writeToParcel(parcel, 0)
+            parcel.setDataPosition(0)
+            return Notification.CREATOR.createFromParcel(parcel)
+        } finally {
+            parcel.recycle()
+        }
     }
 
     private companion object {

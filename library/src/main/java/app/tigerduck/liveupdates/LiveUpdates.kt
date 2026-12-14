@@ -27,7 +27,13 @@ public object LiveUpdates {
     }
 
     internal fun post(context: Context, update: LiveUpdate, nowMs: Long, skin: DeviceSkin, promoted: () -> Boolean) {
-        val rendered = render(context, update, skin, lazy(LazyThreadSafetyMode.NONE, promoted), nowMs)
+        // With the redraw's lock held, so a redraw never lands between this and the post it read.
+        synchronized(Redraw.lock) { postLocked(context, update, nowMs, skin, promoted) }
+    }
+
+    private fun postLocked(context: Context, update: LiveUpdate, nowMs: Long, skin: DeviceSkin, promoted: () -> Boolean) {
+        val token = Redraw.stamp(update.id)
+        val rendered = render(context, update, skin, lazy(LazyThreadSafetyMode.NONE, promoted), nowMs, token)
         val manager = context.getSystemService(NotificationManager::class.java)
         // An alerting post replaces the old one, so the system alerts again. Otherwise only the
         // post under the other tag goes: the two are one Live Update, and only one may be up.
@@ -35,13 +41,20 @@ public object LiveUpdates {
         if (update.alert) cancelPosts(manager, update.id) else manager.cancel(if (rendered.superX) null else VivoSuperX.TAG, update.id)
         manager.notify(tag, update.id, rendered.notification)
         val target = update.countdownTo
-        if (rendered.staticCountdown && target != null) Redraw.arm(context, update.id, target, nowMs) else Redraw.disarm(context, update.id)
+        if (rendered.staticCountdown && update.realTime && target != null) {
+            Redraw.arm(context, update.id, target, nowMs)
+        } else {
+            Redraw.disarm(context, update.id)
+        }
     }
 
     /** Takes the Live Update with [id] down, whichever way it went up. */
     public fun cancel(context: Context, id: Int) {
-        cancelPosts(context.getSystemService(NotificationManager::class.java), id)
-        Redraw.disarm(context, id)
+        synchronized(Redraw.lock) {
+            Redraw.forget(id)
+            cancelPosts(context.getSystemService(NotificationManager::class.java), id)
+            Redraw.disarm(context, id)
+        }
     }
 
     private fun cancelPosts(manager: NotificationManager, id: Int) {

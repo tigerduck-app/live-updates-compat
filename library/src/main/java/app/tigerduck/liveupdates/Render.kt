@@ -37,6 +37,7 @@ internal fun render(
     skin: DeviceSkin,
     promoted: Lazy<Boolean>,
     nowMs: Long,
+    token: Long = 0L,
 ): Rendered {
     val icon = smallIcon(context, update.icon, skin, update.color)
     val builder = NotificationCompat.Builder(context, update.channelId)
@@ -58,7 +59,8 @@ internal fun render(
     val countingDown = target > nowMs
     // On vivo the countdown goes to SuperX instead, which runs it itself; asking for promotion
     // as well would send it down the AOSP path, which shows the title.
-    val superX = countingDown && skin.islandRunsSuperXCountdown
+    // Not for a held clock: SuperX counts down in real time, past an end that never comes.
+    val superX = countingDown && skin.islandRunsSuperXCountdown && update.realTime
     builder.setRequestPromotedOngoing(!superX)
     // Only while the platform promotes the post: with ColorOS's switch off there is no island,
     // and the per-minute posts would be spent on text nobody sees.
@@ -69,7 +71,7 @@ internal fun render(
         builder.setUsesChronometer(true).setWhen(target)
         // Android 6 runs the chronometer up only: no countdown, but still the end's time.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) builder.setChronometerCountDown(true)
-        if (update.expiresAfterEnd) expiryTimeoutMs(target, nowMs)?.let(builder::setTimeoutAfter)
+        if (update.realTime) expiryTimeoutMs(target, nowMs)?.let(builder::setTimeoutAfter)
         if (staticCountdown) {
             val locale = update.locale ?: ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
             builder.setShortCriticalText(StaticCountdown.format(StaticCountdown.minutesLeft(target, nowMs), locale))
@@ -78,7 +80,7 @@ internal fun render(
                 Bundle().apply {
                     putLong(Redraw.EXTRA_COUNTDOWN_TO, target)
                     putString(Redraw.EXTRA_LOCALE, locale.toLanguageTag())
-                    putBoolean(Redraw.EXTRA_EXPIRES, update.expiresAfterEnd)
+                    putLong(Redraw.EXTRA_TOKEN, token)
                 },
             )
         }
@@ -87,7 +89,7 @@ internal fun render(
     }
 
     // The bar holds whatever fraction was last posted; the app posts again to move it.
-    val filled = update.progress?.let { (it * PROGRESS_MAX).roundToInt().coerceIn(0, PROGRESS_MAX) }
+    val filled = update.progress?.takeUnless { it.isNaN() }?.let { (it * PROGRESS_MAX).roundToInt().coerceIn(0, PROGRESS_MAX) }
     filled?.let { builder.setProgress(PROGRESS_MAX, it, false) }
     applyStyle(builder, update, filled, skin.cardHidesTextBehindClock && promoted.value)
 

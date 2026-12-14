@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Android 16 promotes a post to a chip only for an app that declares this; the user can
+         still turn it off per app. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
     <application>
         <!-- Posts a static countdown again as its minute changes; only the library's own alarm sends to it. -->
         <receiver

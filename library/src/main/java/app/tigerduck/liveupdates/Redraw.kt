@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.SystemClock
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import java.util.Locale
@@ -32,7 +33,34 @@ internal object Redraw {
 
     internal const val EXTRA_COUNTDOWN_TO = "app.tigerduck.liveupdates.countdownTo"
     internal const val EXTRA_LOCALE = "app.tigerduck.liveupdates.locale"
-    internal const val EXTRA_EXPIRES = "app.tigerduck.liveupdates.expires"
+    internal const val EXTRA_TOKEN = "app.tigerduck.liveupdates.token"
+
+    /**
+     * Held by [LiveUpdates.post] and [LiveUpdates.cancel] as well as by a redraw, so a redraw
+     * never reads a post back, and posts its rebuild, across an app's post or cancel.
+     */
+    internal val lock = Any()
+
+    /**
+     * The token of the last post this process made for each id, or [CANCELLED]. The system
+     * takes a post or a cancel in a little after the call returns, so a redraw can still read
+     * the post before; one whose token is not the last made here is such a read, and left alone.
+     * A new process has made none, and redraws what it finds.
+     */
+    private val latest = HashMap<Int, Long>()
+    private var lastToken = 0L
+    private const val CANCELLED = Long.MIN_VALUE
+
+    /** A new token for a post of [id], which the post carries in [EXTRA_TOKEN]. */
+    fun stamp(id: Int): Long = synchronized(lock) {
+        lastToken = maxOf(lastToken + 1, SystemClock.elapsedRealtimeNanos())
+        lastToken.also { latest[id] = it }
+    }
+
+    /** After the app takes [id] down. */
+    fun forget(id: Int) {
+        synchronized(lock) { latest[id] = CANCELLED }
+    }
 
     private const val ACTION_REDRAW = "app.tigerduck.liveupdates.REDRAW"
     private const val EXTRA_ID = "app.tigerduck.liveupdates.id"
@@ -60,8 +88,16 @@ internal object Redraw {
      */
     fun run(context: Context, id: Int, nowMs: Long, promoted: () -> Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return
+        synchronized(lock) { runLocked(context, id, nowMs, promoted) }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    private fun runLocked(context: Context, id: Int, nowMs: Long, promoted: () -> Boolean) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val posted = manager.activeNotifications.firstOrNull { it.id == id && it.tag == null }?.notification ?: return
+        // Not the post this process last made, or made it and since took it down: the app's own
+        // post or cancel has not reached the system yet, and armed or disarmed its own redraw.
+        latest[id]?.let { if (it != posted.extras.getLong(EXTRA_TOKEN)) return }
         val target = posted.extras.getLong(EXTRA_COUNTDOWN_TO)
         if (target <= nowMs || !promoted()) return
         val locale = posted.extras.getString(EXTRA_LOCALE)?.let(Locale::forLanguageTag) ?: Locale.getDefault()
@@ -70,13 +106,13 @@ internal object Redraw {
             // A post restarts its timeout, so it is set again for what is left.
             val rebuilt = Notification.Builder.recoverBuilder(context, posted)
                 .setShortCriticalText(text)
-                .apply {
-                    if (posted.extras.getBoolean(EXTRA_EXPIRES)) expiryTimeoutMs(target, nowMs)?.let(::setTimeoutAfter)
-                }
+                .apply { expiryTimeoutMs(target, nowMs)?.let(::setTimeoutAfter) }
                 .build()
             manager.notify(id, rebuilt)
         }
         schedule(context, id, StaticCountdown.nextChangeAt(target, nowMs))
+        // Again after the process has died and the alarm started it.
+        Wake.listen(context)
     }
 
     /** Every static countdown up now, as the screen comes on; false when there is none. */
@@ -155,13 +191,17 @@ internal object Redraw {
         }
 
         override fun onReceive(context: Context, intent: Intent) {
-            synchronized(this) {
-                // Screen on and unlock come seconds apart; one redraw covers both.
-                val now = SystemClock.elapsedRealtime()
-                if (lastMs != Long.MIN_VALUE && now - lastMs < COALESCE_MS) return
-                lastMs = now
+            // Under the redraw's lock, so a post arming a countdown cannot slip in between
+            // finding none and stopping.
+            synchronized(lock) {
+                synchronized(this) {
+                    // Screen on and unlock come seconds apart; one redraw covers both.
+                    val now = SystemClock.elapsedRealtime()
+                    if (lastMs != Long.MIN_VALUE && now - lastMs < COALESCE_MS) return
+                    lastMs = now
+                }
+                if (!runAll(context)) stop(context)
             }
-            if (!runAll(context)) stop(context)
         }
 
         private fun stop(context: Context) {

@@ -11,6 +11,9 @@ import java.util.Locale
  *
  * Every time is wall-clock milliseconds (`System.currentTimeMillis()`), the clock the system's
  * chronometer and alarms run on.
+ *
+ * Before 1.0, a new version may add properties here, which changes the constructor; rebuild
+ * against it.
  */
 public data class LiveUpdate(
     /** The notification id. Post again with the same id to update it. */
@@ -45,12 +48,16 @@ public data class LiveUpdate(
      */
     public val alert: Boolean = false,
     /**
-     * Whether the system takes the post down soon after [countdownTo] by itself, in case the
+     * Whether [countdownTo] is real time. False only for a preview on a held debug clock, whose
+     * end never comes: then the system does not take the post down soon after its end, vivo's
+     * island is not handed it to run as its own countdown, and where a skin shows the minutes as
+     * text, they are not redrawn.
+     *
+     * In real time, the system takes the post down soon after its end by itself, in case the
      * app's own update never comes: some skins freeze a backgrounded app and delete or delay its
-     * alarms, and a chronometer left up counts into negative time. Turn it off only for a post
-     * whose countdown is not real time, such as a preview on a held debug clock.
+     * alarms, and a chronometer left up counts into negative time.
      */
-    public val expiresAfterEnd: Boolean = true,
+    public val realTime: Boolean = true,
     /** The language the minutes are written in where a skin needs them as text; the phone's by default. */
     public val locale: Locale? = null,
     /** Runs last, on the builder the library made, for anything the app sets itself. */

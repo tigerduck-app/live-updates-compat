@@ -35,7 +35,7 @@ class RenderTest {
     private fun update(
         endsInMs: Long? = 20 * MINUTE_MS,
         alert: Boolean = false,
-        expiresAfterEnd: Boolean = true,
+        realTime: Boolean = true,
         customize: ((NotificationCompat.Builder) -> Unit)? = null,
     ) = LiveUpdate(
         id = 7,
@@ -49,7 +49,7 @@ class RenderTest {
         icon = LiveUpdateIcon(android.R.drawable.ic_dialog_info),
         color = Color.YELLOW,
         alert = alert,
-        expiresAfterEnd = expiresAfterEnd,
+        realTime = realTime,
         locale = Locale.ENGLISH,
         customize = customize,
     )
@@ -188,8 +188,24 @@ class RenderTest {
     }
 
     @Test
-    fun `a post that must not expire sets no timeout`() {
-        assertEquals(0L, render(update(expiresAfterEnd = false)).notification.timeoutAfter)
+    fun `a countdown on a held clock sets no timeout`() {
+        assertEquals(0L, render(update(realTime = false)).notification.timeoutAfter)
+    }
+
+    @Test
+    fun `a countdown on a held clock is not handed to SuperX, which would run it in real time`() {
+        val r = render(update(realTime = false), skin("vivo", vivoOsVersion = 7.0f))
+
+        assertFalse(r.superX)
+        assertTrue(r.notification.extras.getBoolean(REQUEST_PROMOTED))
+        assertEquals("20m", r.notification.extras.getCharSequence(SHORT_TEXT)?.toString())
+    }
+
+    @Test
+    fun `a progress that is not a number shows no bar`() {
+        val n = render(update().copy(progress = 0f / 0f)).notification
+
+        assertEquals(0, n.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
     }
 
     @Test

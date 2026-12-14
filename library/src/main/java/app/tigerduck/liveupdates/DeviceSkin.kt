@@ -30,7 +30,7 @@ package app.tigerduck.liveupdates
 import android.os.Build
 
 /** What to believe about the status-bar chip on a given device. */
-public enum class StatusBarChipSupport {
+internal enum class StatusBarChipSupport {
     /**
      * No chip surface at all, and nothing the user can do about it. An app
      * should show it as unavailable, not as a setting to turn on.
@@ -97,7 +97,7 @@ public data class DeviceSkin(
     private fun matches(vendor: String) =
         manufacturer.equals(vendor, ignoreCase = true) || brand.equals(vendor, ignoreCase = true)
 
-    public val chipSupport: StatusBarChipSupport
+    internal val chipSupport: StatusBarChipSupport
         get() = when {
             // The original standard, and still the first gate: promoted
             // ongoing notifications do not exist as an API below Android 16.
