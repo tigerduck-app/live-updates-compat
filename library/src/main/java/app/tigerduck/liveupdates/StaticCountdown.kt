@@ -3,6 +3,8 @@ package app.tigerduck.liveupdates
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import android.os.Build
+import androidx.annotation.RequiresApi
 import java.util.Locale
 
 /**
@@ -26,6 +28,7 @@ internal object StaticCountdown {
     }
 
     /** "38m" / "38分鐘", "1h 50m" / "1小時50分鐘": ICU carries every locale. */
+    @RequiresApi(Build.VERSION_CODES.N)
     fun format(minutes: Long, locale: Locale): String {
         val formatter = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.NARROW)
         val hours = Measure(minutes / 60, MeasureUnit.HOUR)

@@ -2,8 +2,11 @@ package app.tigerduck.liveupdates
 
 import android.app.Notification
 import android.content.Context
+import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import androidx.core.os.ConfigurationCompat
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -59,15 +62,25 @@ internal fun render(
     builder.setRequestPromotedOngoing(!superX)
     // Only while the platform promotes the post: with ColorOS's switch off there is no island,
     // and the per-minute posts would be spent on text nobody sees.
-    val staticCountdown = countingDown && !superX && skin.chipShowsStaticText && promoted.value
+    // ICU's MeasureFormat came in Android 7.0; a chip needs Android 16, so this only says so to lint.
+    val staticCountdown = countingDown && !superX && skin.chipShowsStaticText &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && promoted.value
     if (countingDown) {
-        builder.setUsesChronometer(true)
-            .setChronometerCountDown(true)
-            .setWhen(target)
+        builder.setUsesChronometer(true).setWhen(target)
+        // Android 6 runs the chronometer up only: no countdown, but still the end's time.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) builder.setChronometerCountDown(true)
         if (update.expiresAfterEnd) expiryTimeoutMs(target, nowMs)?.let(builder::setTimeoutAfter)
         if (staticCountdown) {
-            val locale = update.locale ?: context.resources.configuration.locales[0] ?: Locale.getDefault()
+            val locale = update.locale ?: ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
             builder.setShortCriticalText(StaticCountdown.format(StaticCountdown.minutesLeft(target, nowMs), locale))
+            // What the redraw reads back, with nothing else to go on after the process has died.
+            builder.addExtras(
+                Bundle().apply {
+                    putLong(Redraw.EXTRA_COUNTDOWN_TO, target)
+                    putString(Redraw.EXTRA_LOCALE, locale.toLanguageTag())
+                    putBoolean(Redraw.EXTRA_EXPIRES, update.expiresAfterEnd)
+                },
+            )
         }
     } else {
         builder.setShowWhen(false)

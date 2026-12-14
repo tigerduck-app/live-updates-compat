@@ -1,2 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Posts a static countdown again as its minute changes; only the library's own alarm sends to it. -->
+        <receiver
+            android:name="app.tigerduck.liveupdates.RedrawReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

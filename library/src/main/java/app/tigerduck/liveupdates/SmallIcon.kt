@@ -7,6 +7,7 @@ import android.util.LruCache
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.graphics.drawable.IconCompat
 
@@ -41,7 +42,7 @@ internal fun smallIconBitmap(context: Context, @DrawableRes vector: Int, @ColorI
     synchronized(bitmaps) { bitmaps.get(key) }?.let { return it }
     val drawable = requireNotNull(ContextCompat.getDrawable(context, vector)) { "no drawable $vector" }.mutate()
     if (tint != null) DrawableCompat.setTint(drawable, tint)
-    val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(px, px)
     drawable.setBounds(0, 0, px, px)
     drawable.draw(Canvas(bitmap))
     synchronized(bitmaps) { bitmaps.put(key, bitmap) }
