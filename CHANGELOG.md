@@ -4,6 +4,10 @@ Every version of live-updates-compat, newest first. Versions follow [Semantic Ve
 
 The release workflow publishes the section whose heading matches `VERSION_NAME` in `gradle.properties` as the GitHub Release notes.
 
+## [0.2.0]
+
+- The build no longer uses the Gradle and Robolectric APIs that are deprecated or set to go in Gradle 10, and the library compiles with no warnings. Nothing changes in the library's behavior.
+
 ## [0.1.0]
 
 The first release.
