@@ -136,4 +136,6 @@ public final class app.tigerduck.liveupdates.LiveUpdates {
   public final app.tigerduck.liveupdates.BackgroundSupport backgroundSupport(android.content.Context, app.tigerduck.liveupdates.DeviceSkin);
   public static app.tigerduck.liveupdates.BackgroundSupport backgroundSupport$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
   public final android.content.Intent backgroundSettingsIntent(android.content.Context);
+  public final java.util.List<java.lang.String> backgroundSettingsSteps(android.content.Context, app.tigerduck.liveupdates.DeviceSkin);
+  public static java.util.List backgroundSettingsSteps$default(app.tigerduck.liveupdates.LiveUpdates, android.content.Context, app.tigerduck.liveupdates.DeviceSkin, int, java.lang.Object);
 }

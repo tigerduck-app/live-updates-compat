@@ -114,6 +114,20 @@ public object LiveUpdates {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
             .putExtra(EXTRA_FRAGMENT_ARG_KEY, APP_INFO_BATTERY_KEY)
 
+    /**
+     * Where to tap after [backgroundSettingsIntent] opens: the labels from App info's highlighted
+     * battery row to the switch, in the order they are tapped, as this phone shows them in its
+     * system language. Null where there is no known way, or the phone's settings apps do not
+     * have every label under the name it was measured with.
+     *
+     * The words are the phone's own, read from its settings apps, so they match the pages the
+     * user is about to see, whatever language the app itself is in. On vivo: App info's battery
+     * row, "Background power control", "Allow background power usage". On ColorOS: App info's
+     * battery row, "Allow background activity".
+     */
+    public fun backgroundSettingsSteps(context: Context, skin: DeviceSkin = DeviceSkin.current()): List<String>? =
+        skin.backgroundSwitchPath?.let { path -> settingsSteps(path) { context.readInSystemLanguage(it) } }
+
     @RequiresApi(Build.VERSION_CODES.O)
     private fun Intent.forApp(packageName: String, skin: DeviceSkin): Intent = apply {
         putExtra(Settings.EXTRA_APP_PACKAGE, packageName)

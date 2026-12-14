@@ -51,7 +51,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         val skin = DeviceSkin.current()
-        status.text = "Support: ${LiveUpdates.support(this)}\nBackground: ${LiveUpdates.backgroundSupport(this)}\n$skin"
+        val steps = LiveUpdates.backgroundSettingsSteps(this)?.joinToString(" → ")
+        status.text = "Support: ${LiveUpdates.support(this)}\nBackground: ${LiveUpdates.backgroundSupport(this)}" +
+            "\nSteps: $steps\n$skin"
     }
 
     private var endsAt = 0L

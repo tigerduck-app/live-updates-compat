@@ -111,6 +111,8 @@ Whether the app may run in the background, and the way to the switch that fixes 
 
 ```kotlin
 if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITCH) {
+    // Where to tap from there, in the phone's own words, e.g. [Battery usage, Allow background activity]
+    val steps = LiveUpdates.backgroundSettingsSteps(context)
     context.startActivity(LiveUpdates.backgroundSettingsIntent(context)) // App info, battery row highlighted
 }
 ```
@@ -118,6 +120,7 @@ if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITC
 - On vivo and ColorOS (OPPO, OnePlus, realme), the default battery mode holds the app back while Android reports nothing wrong: vivo deletes the app's alarms about ten seconds after it leaves the foreground, and ColorOS delivers them late. The library reads the user's choice from the battery-optimization whitelist, which vivo's "Allow background power usage" and ColorOS's "Allow background activity" put the app on. Measured on Android 16; OnePlus, realme and older ROMs are assumed to work the same, since a wrong guess there asks for a switch that is already on rather than hiding one that is off.
 - The whitelist shows that choice one way only. An app that puts itself on it (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), or a user who does so from Android's battery-optimization list, reads as `ALLOWED` while the vendor setting stays at its default.
 - Neither skin lets another app open that switch, so the intent opens App info with its battery row highlighted. On ColorOS the switch is on the next page; on vivo it is under "Background power control" there.
+- `backgroundSettingsSteps` gives the labels to tap from App info on, read from the phone's own settings apps in its **system** language, which is what those pages show whatever language the app is in. It is null where a label cannot be read. The library declares `<queries>` for those apps (`com.android.settings`, `com.iqoo.powersaving`, `com.oplus.battery`) so it can read them.
 - Everywhere else the answer is Android's own background restriction.
 
 `DeviceSkin.current()` is the table behind all of this, for an app that wants to make its own decisions.
