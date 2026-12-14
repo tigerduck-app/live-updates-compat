@@ -14,11 +14,14 @@
 package app.tigerduck.liveupdates
 
 import android.annotation.SuppressLint
+import android.app.LocaleManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.os.Build
 import androidx.core.os.ConfigurationCompat
+import androidx.core.os.LocaleListCompat
 
 /** A string in another package's resources, by name: its numeric id changes between builds. */
 internal data class SettingsLabel(val packageName: String, val name: String)
@@ -59,7 +62,7 @@ internal fun settingsSteps(path: List<SettingsLabel>, read: (SettingsLabel) -> S
 internal fun Context.readInSystemLanguage(label: SettingsLabel): String? = try {
     val other = createPackageContext(label.packageName, 0)
     val config = Configuration(other.resources.configuration)
-    ConfigurationCompat.setLocales(config, ConfigurationCompat.getLocales(Resources.getSystem().configuration))
+    ConfigurationCompat.setLocales(config, systemLocales())
     val resources = other.createConfigurationContext(config).resources
     val id = resources.getIdentifier(label.name, "string", label.packageName)
     if (id == 0) null else resources.getString(id).takeIf { it.isNotBlank() }
@@ -70,6 +73,20 @@ internal fun Context.readInSystemLanguage(label: SettingsLabel): String? = try {
 } catch (_: SecurityException) {
     null
 }
+
+/**
+ * The phone's own languages, not the app's. From Android 13 an app language set through the
+ * platform's per-app setting reaches `Resources.getSystem()` too: on a vivo V60 Lite with the
+ * system in English and the app in Traditional Chinese it read zh-TW, and the steps came out in
+ * Chinese over English pages. Below 13 an app language is AppCompat's, applied per activity, and
+ * `Resources.getSystem()` keeps the system's.
+ */
+private fun Context.systemLocales(): LocaleListCompat =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        LocaleListCompat.wrap(getSystemService(LocaleManager::class.java).systemLocales)
+    } else {
+        ConfigurationCompat.getLocales(Resources.getSystem().configuration)
+    }
 
 private const val SETTINGS = "com.android.settings"
 private const val VIVO_POWER = "com.iqoo.powersaving"
