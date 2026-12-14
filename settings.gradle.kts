@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "live-updates-compat"
-include(":library")
+include(":library", ":sample")
