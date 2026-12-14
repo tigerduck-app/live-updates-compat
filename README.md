@@ -4,7 +4,7 @@
 
 One Android **Live Update** (Android 16 promoted ongoing notification) that shows correctly on every major Android skin.
 
-> **Status: early.** The code is being extracted from [TigerDuck](https://github.com/tigerduck-app/tigerduck-app-android)'s Android app, where it runs today. The API below is a draft and will change before the first release.
+> **Status: early.** The API below is a draft and will change before the first release.
 
 ## Why
 
@@ -19,7 +19,7 @@ An app that posts a plain AOSP Live Update gets a different result on each phone
 
 ## What each skin needs
 
-Measured on real devices with [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test) and in TigerDuck. Details and evidence are in IslandCheck's README.
+Measured on real devices with [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test). Details and evidence are in IslandCheck's README.
 
 > [!IMPORTANT]
 > **Phones from Chinese brands: overseas ROMs only.** For Xiaomi, OPPO, OnePlus, realme, vivo and Honor, this library covers the overseas ROMs, such as those sold in Taiwan, Hong Kong and Macau. Mainland China ROMs go through a separate approval channel for these surfaces. The library very likely does not work on them, and they are outside its testing.
@@ -68,16 +68,7 @@ LiveUpdates.support(context)        // SUPPORTED, NEEDS_USER_SWITCH or UNSUPPORT
 
 The library posts or takes down **what the app asks for**. Deciding what to show, and when, stays with the app.
 
-Some skins need the post redrawn each minute. For those, the library will tell the app when the next redraw is due, or schedule it itself. That is still being designed.
-
-## Roadmap
-
-The per-skin Live Update logic will live **only here**. [TigerDuck](https://github.com/tigerduck-app/tigerduck-app-android) and [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test) both depend on this library, so a finding from a new phone is fixed once, for both.
-
-1. Extract the code from TigerDuck: the per-skin decisions, the Samsung and vivo extras, the static countdown, the icons and the settings deep links.
-2. First release through JitPack. Maven Central later.
-3. Switch TigerDuck over to the library, and remove its own copy.
-4. Switch IslandCheck over too. Its real posting path and vendor detection come from the library. Its experiment lanes (a plain AOSP post, Samsung's card lane, Xiaomi's focus notification and the like) keep their raw payloads, because they exist to test what the library does not do.
+Some skins need the post redrawn each minute. The library does that itself, and keeps doing it after the app's process has died.
 
 ## Contributing
 

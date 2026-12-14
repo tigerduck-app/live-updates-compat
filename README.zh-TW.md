@@ -4,7 +4,7 @@
 
 讓一則 Android **即時更新**（Live Updates，Android 16 的 promoted ongoing notification）在各大廠牌的系統上都正確顯示。
 
-> **狀態：初期。** 程式碼正從 [TigerDuck](https://github.com/tigerduck-app/tigerduck-app-android) 的 Android App 抽出來，那邊目前已經在使用。下面的 API 是草案，第一個版本釋出前還會改。
+> **狀態：初期。** 下面的 API 是草案，第一個版本釋出前還會改。
 
 ## 為什麼需要
 
@@ -19,7 +19,7 @@
 
 ## 各家系統需要什麼
 
-以下是用 [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test) 和 TigerDuck 在實機上量到的結果。細節和證據在 IslandCheck 的 README。
+以下是用 [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test) 在實機上量到的結果。細節和證據在 IslandCheck 的 README。
 
 > [!IMPORTANT]
 > **大陸廠牌的手機僅適用於海外版本。** 小米、OPPO、OnePlus、realme、vivo、Honor 的手機，本模組只適用於海外版本（例如台港澳販售的機型）。中國大陸內地版本的這些功能會走另一條審批通道，本模組非常可能不適用，也不在本模組的測試範圍內。
@@ -68,16 +68,7 @@ LiveUpdates.support(context)        // SUPPORTED、NEEDS_USER_SWITCH 或 UNSUPPO
 
 函式庫只負責發出或收掉 **App 要它發的東西**；要顯示什麼、什麼時候顯示，還是由 App 決定。
 
-有些系統每分鐘都要重畫一次。在這些系統上，函式庫會告訴 App 下一次什麼時候該重畫，或自己排程，這部分還在設計。
-
-## 規劃
-
-各家系統的即時更新邏輯之後**只放在這裡**。[TigerDuck](https://github.com/tigerduck-app/tigerduck-app-android) 和 [IslandCheck](https://github.com/tigerduck-app/android-dynamic-island-test) 都改成依賴這個函式庫，新手機的發現只要改一次，兩邊都會生效。
-
-1. 從 TigerDuck 抽出程式碼：各家系統的判斷、Samsung 和 vivo 的 extra、靜態倒數、圖示和設定頁連結。
-2. 第一個版本透過 JitPack 釋出，之後再上 Maven Central。
-3. TigerDuck 改用這個函式庫，並移除自己那份。
-4. IslandCheck 也改用：實際的發送方式和廠牌判斷都來自函式庫。它的實驗通道（一般 AOSP 通知、Samsung 的卡片通道、小米的焦點通知等）保留原始內容，因為它們本來就是用來測試函式庫不做的事。
+有些系統每分鐘都要重畫一次。這件事由函式庫自己處理，App 的 process 結束後也會繼續。
 
 ## 參與貢獻
 
