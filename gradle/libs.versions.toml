@@ -1,0 +1,13 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+androidxCore = "1.19.1"
+junit = "4.13.2"
+
+[libraries]
+androidx-core = { group = "androidx.core", name = "core", version.ref = "androidxCore" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
