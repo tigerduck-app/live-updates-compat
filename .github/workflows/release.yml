@@ -1,9 +1,10 @@
 name: Release
 
 # Every commit to main, or a click in the Actions tab. A VERSION_NAME with no tag yet is
-# released: checked, tagged, published as a GitHub Release with its CHANGELOG.md section, and
-# built on JitPack, so the first app to ask for it does not wait. One already tagged stops
-# after reading the version, so a second run releases nothing twice.
+# released: checked, tagged v<VERSION_NAME>, published as a GitHub Release with its
+# CHANGELOG.md section, and built on JitPack, so the first app to ask for it does not wait.
+# JitPack's version is the tag, v0.2.0. One already tagged stops after reading the version, so
+# a second run releases nothing twice.
 
 on:
   push:
@@ -30,8 +31,9 @@ jobs:
           set -e
           v=$(grep -E '^VERSION_NAME=' gradle.properties | head -n1 | cut -d= -f2 | tr -d '[:space:]')
           echo "version=$v" >> "$GITHUB_OUTPUT"
-          if git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null 2>&1; then
-            echo "::notice::$v is tagged already; nothing to release."
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null 2>&1; then
+            echo "::notice::v$v is tagged already; nothing to release."
             echo "new=false" >> "$GITHUB_OUTPUT"
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
@@ -73,15 +75,15 @@ jobs:
         if: steps.version.outputs.new == 'true'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          tag_name: ${{ steps.version.outputs.version }}
+          tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: ${{ steps.version.outputs.version }}
+          name: ${{ steps.version.outputs.tag }}
           body_path: notes.md
 
       - name: Build it on JitPack
         if: steps.version.outputs.new == 'true'
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.version.outputs.tag }}
         run: |
           # Asking for the POM starts JitPack's build of the tag; ask until it is there.
           base="https://jitpack.io/com/github/tigerduck-app/live-updates-compat/$VERSION"

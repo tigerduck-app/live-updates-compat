@@ -1,8 +1,9 @@
 name: Version bumped
 
-# A PR into main is a release: merging it tags VERSION_NAME and publishes it (release.yml). So
-# the version must be higher than main's, valid semver, not tagged already, and described in
-# CHANGELOG.md.
+# A PR into main is a release: merging it tags v<VERSION_NAME> and publishes it (release.yml).
+# So the version must be valid semver, not tagged already, described in CHANGELOG.md, and higher
+# than main's, unless main's own was never released (a release run stopped before tagging):
+# then the PR releases that one.
 
 on:
   pull_request:
@@ -41,17 +42,22 @@ jobs:
             [ "$(printf '%s\n%s\n' "$a" "$b" | sort -V | tail -n1)" = "$a" ]
           }
 
+          # Released means tagged v<version>.
+          released() { git ls-remote --exit-code --tags origin "refs/tags/v$1" >/dev/null 2>&1; }
+
           fail=0
           if ! printf '%s' "$new" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
             echo "::error file=gradle.properties::VERSION_NAME '$new' is not semver"
             fail=1
           fi
-          if ! version_gt "$new" "$old"; then
+          if [ "$new" = "$old" ] && ! released "$old"; then
+            echo "$new is main's version, never released: this PR releases it."
+          elif ! version_gt "$new" "$old"; then
             echo "::error file=gradle.properties::VERSION_NAME must be bumped (now $new, main has $old)"
             fail=1
           fi
-          if git ls-remote --exit-code --tags origin "refs/tags/$new" >/dev/null 2>&1; then
-            echo "::error file=gradle.properties::$new is tagged already"
+          if released "$new"; then
+            echo "::error file=gradle.properties::v$new is tagged already"
             fail=1
           fi
           if ! grep -Fq "## [$new]" CHANGELOG.md; then
