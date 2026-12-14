@@ -90,7 +90,7 @@ LiveUpdates.cancel(context, id = 1) // whichever path it went up on
 
 The library posts or takes down **what the app asks for**. Deciding what to show, and when, stays with the app: post again with the same `id` when the content changes or the bar should move.
 
-- **Redraws.** Where the island shows the minutes left as text, the library posts them again as the minute changes, by itself. It keeps doing so after the app's process has died, and asks for no permission: the alarm is exact only if the app already holds the exact-alarm permission.
+- **Redraws.** Where the island shows the minutes left as text, the library posts them again as the minute changes, by itself. It keeps doing so after the app's process has died, and asks for no permission: the alarm is exact only if the app already holds the exact-alarm permission. Without it, Android may deliver each redraw up to about 45 seconds late (seen on HyperOS and ColorOS), so the text can lag the minute by that much.
 - **Icons.** One vector is enough. Where a skin draws a vector wrong, the library makes what it needs from it at run time. An app may supply its own `white`, `nonVector` or `bitmap` variant instead; see `LiveUpdateIcon`.
 - **Sound.** A post stays silent unless `alert = true`; an alerting post replaces the old one, so the system alerts again.
 - **Anything else** (lock screen visibility, actions): `customize = { builder -> … }` runs last, on the builder the library made.
