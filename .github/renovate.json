@@ -1,0 +1,109 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "baseBranchPatterns": [
+    "dev"
+  ],
+  "enabledManagers": [
+    "gradle",
+    "gradle-wrapper",
+    "github-actions"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "semanticCommits": "enabled",
+  "timezone": "Asia/Taipei",
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "automerge": false,
+  "vulnerabilityAlerts": {
+    "labels": [
+      "dependencies",
+      "security"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Major updates wait for a tick on the Dependency Dashboard.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Supply-chain cooldown, as in the other tigerduck-app repos.",
+      "matchManagers": [
+        "gradle",
+        "gradle-wrapper",
+        "github-actions"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "JDK 21 is also what jitpack.yml builds with, so it moves by hand.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepNames": [
+        "java-jdk"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The library's only dependency, and an api one: a bump raises it for every app that uses the library.",
+      "matchPackageNames": [
+        "androidx.core:*"
+      ],
+      "groupName": "AndroidX Core",
+      "prBodyNotes": [
+        "**Apps:** `androidx.core` is the library's `api` dependency, so this raises the version every app gets. Note it in `CHANGELOG.md` under the next version."
+      ]
+    },
+    {
+      "description": "AGP's built-in Kotlin compiles with this Kotlin, and kotlin-metadata-jvm, which apiCheck reads with, shares its version.",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin:*",
+        "org.jetbrains.kotlin.*"
+      ],
+      "groupName": "Kotlin"
+    },
+    {
+      "matchPackageNames": [
+        "com.android.application*",
+        "com.android.library*",
+        "com.android.tools.build:*"
+      ],
+      "groupName": "Android Gradle Plugin"
+    },
+    {
+      "description": "Test-only, so nothing an app gets changes.",
+      "matchPackageNames": [
+        "junit:junit",
+        "org.robolectric:*"
+      ],
+      "groupName": "Test libraries",
+      "separateMajorMinor": false,
+      "dependencyDashboardApproval": false
+    }
+  ]
+}
