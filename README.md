@@ -4,7 +4,7 @@
 
 One Android **Live Update** (Android 16 promoted ongoing notification) that shows correctly on every major Android skin.
 
-> **Status: early.** Not released yet; the API below may still change before 0.1.0.
+> **Status: early.** Before 1.0, a minor version may change the API: see [CHANGELOG.md](CHANGELOG.md) before updating.
 
 ## Why
 
@@ -50,7 +50,7 @@ On those two skins the minutes-left text, re-posted each minute, is the best ava
 
 ## Install
 
-Through [JitPack](https://jitpack.io), once the first version is tagged:
+Through [JitPack](https://jitpack.io):
 
 ```kotlin
 // settings.gradle.kts
@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.tigerduck-app:live-updates-compat:0.1.0")
+    implementation("com.github.tigerduck-app:live-updates-compat:0.2.0")
 }
 ```
 

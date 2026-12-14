@@ -166,7 +166,7 @@ fun publicApi(jar: File, platform: List<File>): String {
         .joinToString("\n")
 }
 
-val apiDump by tasks.registering {
+val apiDump = tasks.register("apiDump") {
     group = "verification"
     description = "Writes the public API to api/library.api."
     dependsOn("bundleLibCompileToJarRelease")
@@ -176,7 +176,7 @@ val apiDump by tasks.registering {
     }
 }
 
-val apiCheck by tasks.registering {
+val apiCheck = tasks.register("apiCheck") {
     group = "verification"
     description = "Fails when the public API differs from api/library.api."
     dependsOn("bundleLibCompileToJarRelease")

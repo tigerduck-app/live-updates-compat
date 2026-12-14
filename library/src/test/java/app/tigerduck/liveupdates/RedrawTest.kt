@@ -63,9 +63,13 @@ class RedrawTest {
 
     private fun shortText() = posted()?.extras?.getString("android.shortCriticalText")
 
+    // Robolectric 4.18 deprecates ScheduledAlarm's public fields, but has no getter for the
+    // alarm's PendingIntent, the only way to tell the redraw from another alarm.
+    @Suppress("DEPRECATION")
     private fun nextRedraw(): Long? = alarms.scheduledAlarms
         .firstOrNull { it.operation != null && isRedraw(it) }?.triggerAtMs
 
+    @Suppress("DEPRECATION")
     private fun isRedraw(alarm: org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm): Boolean =
         shadowOf(alarm.operation).savedIntent.component?.className == RedrawReceiver::class.java.name
 

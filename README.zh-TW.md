@@ -4,7 +4,7 @@
 
 讓一則 Android **即時更新**（Live Updates，Android 16 的 promoted ongoing notification）在各大廠牌的系統上都正確顯示。
 
-> **狀態：初期。** 還沒釋出；0.1.0 之前，下面的 API 還可能會改。
+> **狀態：初期。** 1.0 之前，次版本號（minor）升級可能會改 API，更新前請先看 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 為什麼需要
 
@@ -50,7 +50,7 @@
 
 ## 安裝
 
-第一個版本打上 tag 後，可以透過 [JitPack](https://jitpack.io) 取得：
+透過 [JitPack](https://jitpack.io) 取得：
 
 ```kotlin
 // settings.gradle.kts
@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.tigerduck-app:live-updates-compat:0.1.0")
+    implementation("com.github.tigerduck-app:live-updates-compat:0.2.0")
 }
 ```
 

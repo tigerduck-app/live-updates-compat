@@ -207,7 +207,11 @@ internal object Redraw {
         private fun stop(context: Context) {
             synchronized(this) {
                 val app = listeningOn ?: return
-                runCatching { app.unregisterReceiver(this) }
+                try {
+                    app.unregisterReceiver(this)
+                } catch (_: IllegalArgumentException) {
+                    // Not registered any more: nothing to undo.
+                }
                 listeningOn = null
                 lastMs = Long.MIN_VALUE
             }
