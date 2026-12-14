@@ -51,9 +51,14 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         val skin = DeviceSkin.current()
-        val steps = LiveUpdates.backgroundSettingsSteps(this)?.joinToString(" → ")
-        status.text = "Support: ${LiveUpdates.support(this)}\nBackground: ${LiveUpdates.backgroundSupport(this)}" +
-            "\nSteps: $steps\n$skin"
+        // The steps load the settings apps' resources: off the main thread, as the README says.
+        Thread {
+            val steps = LiveUpdates.backgroundSettingsSteps(this)?.joinToString(" → ")
+            runOnUiThread {
+                status.text = "Support: ${LiveUpdates.support(this)}\nBackground: ${LiveUpdates.backgroundSupport(this)}" +
+                    "\nSteps: $steps\n$skin"
+            }
+        }.start()
     }
 
     private var endsAt = 0L

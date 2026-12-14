@@ -124,6 +124,8 @@ public object LiveUpdates {
      * user is about to see, whatever language the app itself is in. On vivo: App info's battery
      * row, "Background power control", "Allow background power usage". On ColorOS: App info's
      * battery row, "Allow background activity".
+     *
+     * It loads those apps' resources to read the labels, so call it off the main thread.
      */
     public fun backgroundSettingsSteps(context: Context, skin: DeviceSkin = DeviceSkin.current()): List<String>? =
         skin.backgroundSwitchPath?.let { path -> settingsSteps(path) { context.readInSystemLanguage(it) } }
