@@ -32,7 +32,7 @@ Measured on real devices with [IslandCheck](https://github.com/tigerduck-app/and
 | Xiaomi HyperOS 3 | Island shows the short critical text and **never reads the timer** | Puts the minutes left in the short critical text and re-posts it each time the minute changes |
 | OPPO ColorOS 16 (also OnePlus, realme) | Same as HyperOS. The per-app "Live Alerts" switch **ships off**. The Live Alerts card reads only sub text and `ProgressStyle` | Static minutes, a settings deep link that highlights the switch, and a card-shaped layout |
 | vivo OriginOS 6 | Island ignores the AOSP timer, but runs a countdown itself when handed vivo's **SuperX** extras | Sends the countdown as SuperX extras without promotion, so it ticks every second, even with the app frozen |
-| Honor MagicOS 10 | Chip ticks the timer; the island greys any small icon that is not a bitmap | Supplies a one-colour bitmap icon |
+| Honor MagicOS 10 | Chip ticks the timer; the island grays any small icon that is not a bitmap | Supplies a one-color bitmap icon |
 
 Every skin also gets a safety net:
 
@@ -107,6 +107,19 @@ when (LiveUpdates.support(context)) {
 }
 ```
 
+Whether the app may run in the background, and the way to the switch that fixes it:
+
+```kotlin
+if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITCH) {
+    context.startActivity(LiveUpdates.backgroundSettingsIntent(context)) // App info, battery row highlighted
+}
+```
+
+- On vivo and ColorOS (OPPO, OnePlus, realme), the default battery mode holds the app back while Android reports nothing wrong: vivo deletes the app's alarms about ten seconds after it leaves the foreground, and ColorOS delivers them late. The library reads the user's choice from the battery-optimization whitelist, which vivo's "Allow background power usage" and ColorOS's "Allow background activity" put the app on. Measured on Android 16; OnePlus, realme and older ROMs are assumed to work the same, since a wrong guess there asks for a switch that is already on rather than hiding one that is off.
+- The whitelist shows that choice one way only. An app that puts itself on it (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), or a user who does so from Android's battery-optimization list, reads as `ALLOWED` while the vendor setting stays at its default.
+- Neither skin lets another app open that switch, so the intent opens App info with its battery row highlighted. On ColorOS the switch is on the next page; on vivo it is under "Background power control" there.
+- Everywhere else the answer is Android's own background restriction.
+
 `DeviceSkin.current()` is the table behind all of this, for an app that wants to make its own decisions.
 
 ## Versions
@@ -121,7 +134,7 @@ Measurements from more phones are welcome, especially skins and versions not in 
 
 ## Not affiliated
 
-This project is not affiliated with Google, Samsung, Xiaomi, OPPO, OnePlus, realme, vivo, Honor, Sony or Motorola. The behaviour above comes from publicly readable device state (`dumpsys`, `getprop`) and from decompiling system apps on our own devices, for interoperability. The repo contains no vendor code.
+This project is not affiliated with Google, Samsung, Xiaomi, OPPO, OnePlus, realme, vivo, Honor, Sony or Motorola. The behavior above comes from publicly readable device state (`dumpsys`, `getprop`) and from decompiling system apps on our own devices, for interoperability. The repo contains no vendor code.
 
 ## License
 

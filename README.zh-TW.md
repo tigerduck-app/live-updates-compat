@@ -107,6 +107,19 @@ when (LiveUpdates.support(context)) {
 }
 ```
 
+App 能不能在背景執行，以及通往修正開關的路：
+
+```kotlin
+if (LiveUpdates.backgroundSupport(context) == BackgroundSupport.NEEDS_USER_SWITCH) {
+    context.startActivity(LiveUpdates.backgroundSettingsIntent(context)) // 應用程式資訊，電池那一列會閃一下
+}
+```
+
+- vivo 和 ColorOS（OPPO、OnePlus、realme）的預設電池模式會壓住 App，Android 卻回報一切正常：vivo 在 App 離開前景約十秒後就刪掉它的鬧鐘，ColorOS 則延遲送達。函式庫從電池最佳化白名單讀出使用者的選擇：vivo 的「Allow background power usage」和 ColorOS 的「Allow background activity」都會把 App 加進白名單。只在 Android 16 上實測過；OnePlus、realme 與更舊的 ROM 也當作一樣處理，因為猜錯的代價是要求一個早已打開的開關，而不是藏起一個還關著的開關。
+- 白名單只能單向反映那個選擇。App 自己加入白名單（`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`），或使用者從 Android 的電池最佳化清單加入，都會讀成 `ALLOWED`，但廠商的設定仍停在預設。
+- 這兩家都不讓其他 App 直接開那個開關，所以這個 intent 開的是應用程式資訊頁，並讓電池那一列閃一下。ColorOS 的開關就在下一頁；vivo 則在下一頁的「Background power control」裡。
+- 其他手機用的是 Android 自己的背景限制。
+
 這一切背後的對照表是 `DeviceSkin.current()`，想自己做判斷的 App 可以直接用。
 
 ## 版本

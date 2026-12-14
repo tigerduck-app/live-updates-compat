@@ -13,6 +13,7 @@ The first release.
 - A timeout past the end of the countdown, so a post never counts into negative time on a skin that freezes the app.
 - Small icons made from one vector for each skin that draws a vector wrong, with the app's own variants used in their place when it has them.
 - `LiveUpdates.support`, `promotionSettingsIntent` and `notificationSettingsIntent`: whether the chip shows, and the page that fixes it.
+- `LiveUpdates.backgroundSupport` and `backgroundSettingsIntent`: whether the app may run in the background, read on vivo and ColorOS from the battery-optimization whitelist their own battery managers put the app on, and App info with its battery row highlighted.
 - `DeviceSkin`: the skin table behind all of it.
 - `LiveUpdates.VERSION`.
 - The library declares `POST_PROMOTED_NOTIFICATIONS`.
