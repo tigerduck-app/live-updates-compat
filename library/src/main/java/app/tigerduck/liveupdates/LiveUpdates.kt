@@ -11,6 +11,9 @@ import androidx.core.app.NotificationManagerCompat
 /** The entry point. */
 public object LiveUpdates {
 
+    /** This library's version, as published: worth putting in a bug report. */
+    public const val VERSION: String = BuildConfig.VERSION
+
     /**
      * Posts [update], or updates the one already up with its id, the way this phone's skin needs.
      *
