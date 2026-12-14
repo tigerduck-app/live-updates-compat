@@ -4,7 +4,7 @@
 
 One Android **Live Update** (Android 16 promoted ongoing notification) that shows correctly on every major Android skin.
 
-> **Status: early.** The API below is a draft and will change before the first release.
+> **Status: early.** Not released yet; the API below may still change before 0.1.0.
 
 ## Why
 
@@ -48,27 +48,66 @@ Not tested here: a maintainer reports that Sony Xperia and Motorola draw Live Up
 
 On those two skins the minutes-left text, re-posted each minute, is the best available.
 
-## Draft API
+## Install
+
+Through [JitPack](https://jitpack.io), once the first version is tagged:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        maven("https://jitpack.io")
+    }
+}
+
+// build.gradle.kts
+dependencies {
+    implementation("com.github.tigerduck-app:live-updates-compat:0.1.0")
+}
+```
+
+minSdk 23. Its only dependency is `androidx.core`.
+
+## Use
 
 ```kotlin
 val update = LiveUpdate(
     id = 1,
-    channelId = "live_updates",
+    channelId = "live_updates",          // a channel the app has created
     title = "Data Structures",
     text = "In class · 09:10–12:10",
-    countdownTo = classEnd,   // java.time.Instant
-    progress = 0.4f,          // optional
-    tapIntent = openClass,    // PendingIntent
+    details = listOf("TR-313", "Prof. Chen"),
+    countdownTo = classEnd.toEpochMilli(), // wall-clock milliseconds
+    progress = 0.4f,
+    tapIntent = openClass,
+    icon = LiveUpdateIcon(R.drawable.ic_notification),
+    color = brandColor,
 )
 
-LiveUpdates.post(context, update)   // picks the path for this phone
+LiveUpdates.post(context, update)   // the path this phone needs
 LiveUpdates.cancel(context, id = 1) // whichever path it went up on
-LiveUpdates.support(context)        // SUPPORTED, NEEDS_USER_SWITCH or UNSUPPORTED
 ```
 
-The library posts or takes down **what the app asks for**. Deciding what to show, and when, stays with the app.
+The library posts or takes down **what the app asks for**. Deciding what to show, and when, stays with the app: post again with the same `id` when the content changes or the bar should move.
 
-Some skins need the post redrawn each minute. The library does that itself, and keeps doing it after the app's process has died.
+- **Redraws.** Where the island shows the minutes left as text, the library posts them again as the minute changes, by itself. It keeps doing so after the app's process has died, and asks for no permission: the alarm is exact only if the app already holds the exact-alarm permission.
+- **Icons.** One vector is enough. Where a skin draws a vector wrong, the library makes what it needs from it at run time. An app may supply its own `white`, `nonVector` or `bitmap` variant instead; see `LiveUpdateIcon`.
+- **Sound.** A post stays silent unless `alert = true`; an alerting post replaces the old one, so the system alerts again.
+- **Anything else** (lock screen visibility, actions): `customize = { builder -> … }` runs last, on the builder the library made.
+- The library declares `POST_PROMOTED_NOTIFICATIONS`, which Android 16 needs before it promotes anything. The app still asks for `POST_NOTIFICATIONS` itself.
+
+Whether the chip shows, and the settings page that fixes it:
+
+```kotlin
+when (LiveUpdates.support(context)) {
+    LiveUpdateSupport.SUPPORTED -> Unit
+    LiveUpdateSupport.NEEDS_USER_SWITCH ->
+        context.startActivity(LiveUpdates.promotionSettingsIntent(context)) // highlights ColorOS's switch
+    LiveUpdateSupport.UNSUPPORTED -> Unit // no chip on this phone; still a notification in the shade
+}
+```
+
+`DeviceSkin.current()` is the table behind all of this, for an app that wants to make its own decisions.
 
 ## Contributing
 

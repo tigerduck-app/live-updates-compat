@@ -4,7 +4,7 @@
 
 讓一則 Android **即時更新**（Live Updates，Android 16 的 promoted ongoing notification）在各大廠牌的系統上都正確顯示。
 
-> **狀態：初期。** 下面的 API 是草案，第一個版本釋出前還會改。
+> **狀態：初期。** 還沒釋出；0.1.0 之前，下面的 API 還可能會改。
 
 ## 為什麼需要
 
@@ -48,27 +48,66 @@
 
 這兩家目前最好的做法，就是剩幾分鐘的文字、每分鐘重發一次。
 
-## API 草案
+## 安裝
+
+第一個版本打上 tag 後，可以透過 [JitPack](https://jitpack.io) 取得：
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        maven("https://jitpack.io")
+    }
+}
+
+// build.gradle.kts
+dependencies {
+    implementation("com.github.tigerduck-app:live-updates-compat:0.1.0")
+}
+```
+
+minSdk 23，唯一的依賴是 `androidx.core`。
+
+## 使用方式
 
 ```kotlin
 val update = LiveUpdate(
     id = 1,
-    channelId = "live_updates",
+    channelId = "live_updates",          // App 已經建立好的頻道
     title = "Data Structures",
     text = "In class · 09:10–12:10",
-    countdownTo = classEnd,   // java.time.Instant
-    progress = 0.4f,          // 可省略
-    tapIntent = openClass,    // PendingIntent
+    details = listOf("TR-313", "Prof. Chen"),
+    countdownTo = classEnd.toEpochMilli(), // 實際時間的毫秒數
+    progress = 0.4f,
+    tapIntent = openClass,
+    icon = LiveUpdateIcon(R.drawable.ic_notification),
+    color = brandColor,
 )
 
 LiveUpdates.post(context, update)   // 依這支手機選擇發送方式
 LiveUpdates.cancel(context, id = 1) // 不管當初用哪種方式發的都會收掉
-LiveUpdates.support(context)        // SUPPORTED、NEEDS_USER_SWITCH 或 UNSUPPORTED
 ```
 
-函式庫只負責發出或收掉 **App 要它發的東西**；要顯示什麼、什麼時候顯示，還是由 App 決定。
+函式庫只負責發出或收掉 **App 要它發的東西**；要顯示什麼、什麼時候顯示，還是由 App 決定：內容變了或進度條該前進時，用同一個 `id` 再發一次。
 
-有些系統每分鐘都要重畫一次。這件事由函式庫自己處理，App 的 process 結束後也會繼續。
+- **重畫**：島上用文字顯示剩餘分鐘數的系統，每換一分鐘函式庫會自己重發一次。App 的 process 結束後也會繼續，而且不需要任何權限：只有 App 本來就有精確鬧鐘權限時，才會用精確鬧鐘。
+- **圖示**：一個向量圖就夠了。遇到會把向量圖畫錯的系統，函式庫會在執行時自己轉出需要的版本。App 也可以自己提供 `white`、`nonVector` 或 `bitmap` 版本，詳見 `LiveUpdateIcon`。
+- **聲音**：除非 `alert = true`，否則不會發出聲音；要響的那次會先收掉舊的再發，讓系統再提醒一次。
+- **其他設定**（鎖定畫面顯示、按鈕等）：`customize = { builder -> … }` 會在最後執行，拿到的是函式庫建好的 builder。
+- 函式庫已經宣告 `POST_PROMOTED_NOTIFICATIONS`，Android 16 要有這個權限才會把通知升格成膠囊。`POST_NOTIFICATIONS` 權限仍然要由 App 自己要。
+
+膠囊會不會出現，以及能修好它的設定頁：
+
+```kotlin
+when (LiveUpdates.support(context)) {
+    LiveUpdateSupport.SUPPORTED -> Unit
+    LiveUpdateSupport.NEEDS_USER_SWITCH ->
+        context.startActivity(LiveUpdates.promotionSettingsIntent(context)) // 會標出 ColorOS 的開關
+    LiveUpdateSupport.UNSUPPORTED -> Unit // 這支手機沒有膠囊，但通知欄裡仍然看得到
+}
+```
+
+這一切背後的對照表是 `DeviceSkin.current()`，想自己做判斷的 App 可以直接用。
 
 ## 參與貢獻
 
