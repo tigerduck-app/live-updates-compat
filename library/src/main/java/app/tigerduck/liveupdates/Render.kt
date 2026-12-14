@@ -2,7 +2,6 @@ package app.tigerduck.liveupdates
 
 import android.app.Notification
 import android.content.Context
-import android.graphics.drawable.Icon
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import java.util.Locale
@@ -36,8 +35,9 @@ internal fun render(
     promoted: Lazy<Boolean>,
     nowMs: Long,
 ): Rendered {
+    val icon = smallIcon(context, update.icon, skin, update.color)
     val builder = NotificationCompat.Builder(context, update.channelId)
-        .setSmallIcon(update.icon.vector)
+        .setSmallIcon(icon)
         .setContentTitle(update.title)
         .setContentText(update.text)
         .setContentIntent(update.tapIntent)
@@ -81,7 +81,8 @@ internal fun render(
     samsungNowBarExtras(context, skin)?.let(builder::addExtras)
     if (superX) {
         val line = update.summary ?: listOfNotNull(update.text, update.title).joinToString(" · ")
-        val image = Icon.createWithResource(context, update.icon.vector)
+        // The island draws the small icon too, in the colors it has.
+        val image = icon.toIcon(context)
         builder.addExtras(
             VivoSuperX.extras(context, target - nowMs, line.toString(), image, update.tapIntent, SystemClock.elapsedRealtime()),
         )
