@@ -1,3 +1,7 @@
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+import com.vanniktech.maven.publish.DeploymentValidation
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
 import java.lang.reflect.Modifier
 import java.net.URLClassLoader
 import java.util.zip.ZipFile
@@ -17,7 +21,7 @@ buildscript {
 
 plugins {
     alias(libs.plugins.android.library)
-    `maven-publish`
+    alias(libs.plugins.maven.publish)
 }
 
 /** VERSION_NAME in gradle.properties, the one place the version is set. */
@@ -48,12 +52,6 @@ android {
         unitTests.isReturnDefaultValues = true
         unitTests.all { it.systemProperty("liveupdates.version", libraryVersion) }
     }
-
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
-        }
-    }
 }
 
 kotlin {
@@ -70,46 +68,54 @@ dependencies {
     testImplementation(libs.robolectric)
 }
 
-// JitPack builds a tag or a branch with -Pgroup and -Pversion, giving
-// com.github.tigerduck-app:live-updates-compat:<tag>, or dev-SNAPSHOT for the dev branch. The
-// release workflow tags main v<VERSION_NAME>, so a release is v0.2.0 on JitPack and 0.2.0 in
-// LiveUpdates.VERSION.
-afterEvaluate {
-    publishing {
-        publications {
-            register<MavenPublication>("release") {
-                from(components["release"])
-                val passed = gradle.startParameter.projectProperties
-                groupId = passed["group"] ?: "com.github.tigerduck-app"
-                artifactId = "live-updates-compat"
-                version = passed["version"] ?: libraryVersion
-                pom {
-                    name.set("live-updates-compat")
-                    description.set(
-                        "One Android Live Update (a promoted ongoing notification) that shows " +
-                            "correctly on every major Android skin.",
-                    )
-                    url.set("https://github.com/tigerduck-app/live-updates-compat")
-                    licenses {
-                        license {
-                            name.set("Apache License 2.0")
-                            url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                        }
-                    }
-                    developers {
-                        developer {
-                            id.set("tigerduck-app")
-                            name.set("tigerduck-app")
-                            url.set("https://github.com/tigerduck-app")
-                        }
-                    }
-                    scm {
-                        url.set("https://github.com/tigerduck-app/live-updates-compat")
-                        connection.set("scm:git:https://github.com/tigerduck-app/live-updates-compat.git")
-                        developerConnection.set("scm:git:ssh://git@github.com/tigerduck-app/live-updates-compat.git")
-                    }
-                }
+// Released to Maven Central as app.tigerduck:live-updates-compat:<VERSION_NAME>, signed, by the
+// release workflow when dev reaches main (tagged v<VERSION_NAME>). The app.tigerduck namespace is
+// verified there, so no one else can publish under it.
+//
+// JitPack still builds a branch or tag for trying it out, with -Pgroup and -Pversion, giving
+// com.github.tigerduck-app:live-updates-compat:dev-SNAPSHOT for the dev branch; that is the only
+// place those two come from.
+mavenPublishing {
+    val passed = gradle.startParameter.projectProperties
+    coordinates(passed["group"] ?: "app.tigerduck", "live-updates-compat", passed["version"] ?: libraryVersion)
+    configure(
+        AndroidSingleVariantLibrary(
+            // Kotlin, which javadoc cannot read; Central asks for the jar, and the sources jar is
+            // what an IDE shows.
+            javadocJar = JavadocJar.Empty(),
+            sourcesJar = SourcesJar.Sources(),
+            variant = "release",
+        ),
+    )
+    // Released as soon as Central has validated it, and the build waits until it is published,
+    // so the workflow tags only what anyone can already download.
+    publishToMavenCentral(automaticRelease = true, validateDeployment = DeploymentValidation.PUBLISHED)
+    // Only where the key is given, the release workflow: a local or JitPack build has none.
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+    pom {
+        name.set("live-updates-compat")
+        description.set(
+            "One Android Live Update (a promoted ongoing notification) that shows " +
+                "correctly on every major Android skin.",
+        )
+        url.set("https://github.com/tigerduck-app/live-updates-compat")
+        licenses {
+            license {
+                name.set("Apache License 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
             }
+        }
+        developers {
+            developer {
+                id.set("tigerduck-app")
+                name.set("tigerduck-app")
+                url.set("https://github.com/tigerduck-app")
+            }
+        }
+        scm {
+            url.set("https://github.com/tigerduck-app/live-updates-compat")
+            connection.set("scm:git:https://github.com/tigerduck-app/live-updates-compat.git")
+            developerConnection.set("scm:git:ssh://git@github.com/tigerduck-app/live-updates-compat.git")
         }
     }
 }
